@@ -1,0 +1,12 @@
+/* Estilos globais — o visual da tela fica em src/app/app.scss (SCSS puro). */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 0 0, rgb(10 46 92 / 10%), transparent 34rem),
+    #edf3fa;
+  overflow-x: hidden;
+}

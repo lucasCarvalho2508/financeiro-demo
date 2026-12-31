@@ -1,0 +1,195 @@
+<main class="tela">
+  <header class="topo">
+    <a class="voltar" routerLink="/">‹ Voltar</a>
+    <h1>📊 Dashboard</h1>
+    <p class="sub">Os gastos do mês desenhados — todos os cartões somados.</p>
+  </header>
+
+  <p class="aviso-exemplo" role="status">
+    <strong>Demonstração — dados fictícios.</strong> Valores inventados.
+  </p>
+
+  <nav class="mes" aria-label="Mês">
+    <button type="button" (click)="trocarMes(-1)" aria-label="Mês anterior">‹</button>
+    <strong>{{ nomeDoMes() }}</strong>
+    <button type="button" (click)="trocarMes(1)" aria-label="Próximo mês">›</button>
+  </nav>
+
+  <section class="resumo" aria-label="Resumo do mês">
+    <span class="rotulo">Já gastou no mês (todos os cartões)</span>
+    <strong class="total-geral">{{ formatar(gastoMes()) }}</strong>
+    @if (rendaMes() > 0) {
+      <div class="barra" [class.estourou]="estourou()" aria-hidden="true">
+        <div class="barra-preenchida" [style.width.%]="larguraBarra()"></div>
+      </div>
+      <p class="resta" [class.estourou]="estourou()">
+        @if (estourou()) {
+          Passou da renda em {{ formatar(-resta()) }} ({{ formatarPct(percentual()) }} da renda)
+        } @else {
+          Resta <strong>{{ formatar(resta()) }}</strong> de {{ formatar(rendaMes()) }}
+          ({{ formatarPct(percentual()) }} gasto)
+        }
+      </p>
+    } @else {
+      <p class="resta">
+        Sem renda informada neste mês — informe na página principal para ver quanto resta.
+      </p>
+    }
+  </section>
+
+  @if (!temLancamentos()) {
+    <section aria-label="Sem lançamentos">
+      <p class="vazio">
+        Nenhum gasto lançado em {{ nomeDoMes() }} ainda. Lance o primeiro na
+        <a routerLink="/">página principal</a> e o desenho aparece aqui.
+      </p>
+    </section>
+  } @else {
+    <section aria-label="Gasto por cartão">
+      <h2>Por cartão</h2>
+      @for (item of porCartao(); track item.cartao.id; let i = $index) {
+        <div class="barra-linha">
+          <div class="barra-cabeca">
+            <span class="nome">
+              {{ item.cartao.nome }}
+              @if (item.cartao.vencimentoDia) {
+                <small>vence dia {{ item.cartao.vencimentoDia }}</small>
+              }
+            </span>
+            <span class="valor">
+              <strong>{{ formatar(item.total) }}</strong>
+              <small>{{ formatarPct(item.percentualDoTotal) }} do mês</small>
+            </span>
+          </div>
+          <div class="trilho" aria-hidden="true">
+            <div
+              class="preenchido"
+              [style.width.%]="item.largura"
+              [style.background]="corCartao(i)"
+            ></div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section aria-label="Gasto por pessoa">
+      <h2>Quem gastou</h2>
+      <div class="rosca-linha">
+        <svg class="rosca" viewBox="0 0 140 140" role="img"
+             [attr.aria-label]="'Lucas (demo) ' + formatarPct(porPessoa()[0].percentualDoTotal) +
+               ', Mãe (demo) ' + formatarPct(porPessoa()[1].percentualDoTotal)">
+          <circle cx="70" cy="70" r="54" fill="none" stroke="#e1ebf7" stroke-width="22" />
+          <circle
+            cx="70" cy="70" r="54" fill="none" stroke="#0a2e5c" stroke-width="22"
+            [attr.stroke-dasharray]="arcoLucas()"
+            transform="rotate(-90 70 70)"
+          />
+          <circle
+            cx="70" cy="70" r="54" fill="none" stroke="#5aa9e6" stroke-width="22"
+            [attr.stroke-dasharray]="arcoMae()"
+            [attr.stroke-dashoffset]="deslocamentoMae()"
+            transform="rotate(-90 70 70)"
+          />
+        </svg>
+        <ul class="legenda">
+          <li>
+            <span class="ponto lucas" aria-hidden="true"></span>
+            <span>
+              Lucas (demo)<br />
+              <strong>{{ formatar(porPessoa()[0].total) }}</strong>
+              <small>{{ formatarPct(porPessoa()[0].percentualDoTotal) }}</small>
+            </span>
+          </li>
+          <li>
+            <span class="ponto mae" aria-hidden="true"></span>
+            <span>
+              Mãe (demo)<br />
+              <strong>{{ formatar(porPessoa()[1].total) }}</strong>
+              <small>{{ formatarPct(porPessoa()[1].percentualDoTotal) }}</small>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-label="Maiores gastos do mês">
+      <h2>Maiores gastos do mês</h2>
+      @for (l of maiores(); track l.id; let i = $index) {
+        <div class="maior-linha">
+          <span class="posicao">{{ i + 1 }}</span>
+          <div class="maior-info">
+            <strong>{{ l.descricao || 'Gasto' }}</strong>
+            <span>
+              @if (l.parcelaNumero && l.parcelaTotal) {
+                parcela {{ l.parcelaNumero }} de {{ l.parcelaTotal }} ·
+              }
+              {{ nomeCartao(l.cartaoId) }} · {{ l.quem }} · {{ dataCurta(l.data) }}
+            </span>
+          </div>
+          <strong>{{ formatar(l.valor) }}</strong>
+        </div>
+      }
+    </section>
+  }
+
+  <section aria-label="Parcelas futuras comprometidas">
+    <h2>Já comprometido nos próximos meses</h2>
+    @if (comprometidos().length === 0) {
+      <p class="vazio">Nenhuma parcela futura comprometida. 🎉</p>
+    } @else {
+      <p class="comprometido-total">
+        Total comprometido: <strong>{{ formatar(totalComprometido()) }}</strong>
+        em parcelas que ainda vão cair.
+      </p>
+      @for (c of comprometidosVisiveis(); track c.mes) {
+        <div class="comprometido-linha">
+          <span class="nome">
+            {{ nomeMes(c.mes) }}
+            <small>{{ c.quantidade }} parcela(s)</small>
+          </span>
+          <strong>{{ formatar(c.total) }}</strong>
+        </div>
+      }
+      @if (comprometidosRestantes().length > 0) {
+        <div class="comprometido-linha">
+          <span class="nome">
+            e mais {{ comprometidosRestantes().length }} mês(es) depois
+          </span>
+          <strong>{{ formatar(totalComprometidoRestante()) }}</strong>
+        </div>
+      }
+    }
+  </section>
+
+  <section aria-label="Comparativo com o mês anterior">
+    <h2>Contra o mês anterior</h2>
+    @if (comparativo().direcao === 'igual' && comparativo().totalAtual === 0) {
+      <p class="vazio">
+        Sem gastos em {{ nomeDoMes() }} nem em {{ nomeMes(comparativo().mesAnterior) }}.
+      </p>
+    } @else if (comparativo().direcao === 'igual') {
+      <p class="comparativo">
+        Gastou o mesmo que em {{ nomeMes(comparativo().mesAnterior) }}:
+        <strong>{{ formatar(comparativo().totalAtual) }}</strong>.
+      </p>
+    } @else {
+      <p class="comparativo">
+        Gastou
+        <strong [class.mais]="comparativo().direcao === 'mais'"
+                [class.menos]="comparativo().direcao === 'menos'">
+          {{ formatar(comparativo().diferenca > 0 ? comparativo().diferenca : -comparativo().diferenca) }}
+          a {{ comparativo().direcao }}
+        </strong>
+        que em {{ nomeMes(comparativo().mesAnterior) }}
+        ({{ formatar(comparativo().totalAnterior) }} → {{ formatar(comparativo().totalAtual) }})
+        @if (comparativo().percentual !== null) {
+          — {{ comparativo().percentual! > 0 ? '+' : '' }}{{ formatarPct(comparativo().percentual!) }}.
+        } @else {
+          — o mês anterior não teve gastos.
+        }
+      </p>
+    }
+  </section>
+
+  <a class="botao-voltar" routerLink="/">‹ Voltar para lançar gastos</a>
+</main>

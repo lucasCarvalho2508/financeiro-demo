@@ -1,0 +1,272 @@
+<main class="tela">
+  <header class="topo">
+    <h1>Gerenciador Financeiro</h1>
+    <p class="sub">Duas pessoas, mesma renda — todos os cartões somados.</p>
+  </header>
+
+  <p class="aviso-exemplo" role="status">
+    <strong>Demonstração — dados fictícios.</strong>
+    Pessoas, cartões e valores são inventados; nada aqui é real.
+    <button type="button" class="link" (click)="restaurarDemo()">
+      Restaurar dados da demo
+    </button>
+  </p>
+  @if (erro()) {
+    <p class="aviso erro" role="alert">{{ erro() }}</p>
+  }
+  @if (mensagem()) {
+    <p class="aviso ok" role="status">{{ mensagem() }}</p>
+  }
+
+  <nav class="mes" aria-label="Mês">
+    <button type="button" (click)="trocarMes(-1)" aria-label="Mês anterior">‹</button>
+    <strong>{{ nomeDoMes() }}</strong>
+    <button type="button" (click)="trocarMes(1)" aria-label="Próximo mês">›</button>
+  </nav>
+
+  <a class="botao-dash" routerLink="/dashboard">📊 Ver dashboard</a>
+
+  <section class="resumo" aria-label="Resumo do mês">
+    <span class="rotulo">Já gastou no mês (todos os cartões)</span>
+    <strong class="total-geral">{{ formatar(gastoMes()) }}</strong>
+
+    @if (rendaMes() > 0) {
+      <div class="barra" [class.estourou]="estourou()" aria-hidden="true">
+        <div class="barra-preenchida" [style.width.%]="larguraBarra()"></div>
+      </div>
+      <p class="resta" [class.estourou]="estourou()">
+        @if (estourou()) {
+          Passou da renda em {{ formatar(-resta()) }} ({{ percentual() }}% da renda)
+        } @else {
+          Resta <strong>{{ formatar(resta()) }}</strong> de {{ formatar(rendaMes()) }}
+          ({{ percentual() }}% gasto)
+        }
+      </p>
+    } @else {
+      <p class="resta">Informe a renda do mês abaixo para ver quanto resta.</p>
+    }
+
+    <label class="renda">
+      Renda do mês (R$)
+      <span class="renda-linha">
+        <input
+          inputmode="decimal"
+          placeholder="Ex.: 3.000,00"
+          [ngModel]="rendaTexto()"
+          (ngModelChange)="rendaTexto.set($event)"
+        />
+        <button type="button" class="secundario" (click)="salvarRenda()">Salvar</button>
+      </span>
+    </label>
+  </section>
+
+  <section class="cartoes" aria-label="Total por cartão">
+    <h2>Por cartão</h2>
+    @if (porCartao().length === 0) {
+      <p class="vazio">Nenhum cartão ainda. Cadastre o primeiro em “Cartões”, aqui embaixo.</p>
+    }
+    @for (item of porCartao(); track item.cartao.id) {
+      <div class="cartao-linha">
+        <span class="cartao-nome">
+          {{ item.cartao.nome }}
+          @if (item.cartao.vencimentoDia) {
+            <small>vence dia {{ item.cartao.vencimentoDia }}</small>
+          }
+        </span>
+        <strong>{{ formatar(item.total) }}</strong>
+      </div>
+    }
+  </section>
+
+  <section class="lancar" aria-label="Lançar gasto">
+    <h2>{{ editando() ? 'Corrigir gasto' : 'Lançar gasto' }}</h2>
+    @if (editandoCompraId()) {
+      <p class="vazio">
+        Corrigindo a compra parcelada inteira: ao salvar, todas as parcelas
+        são refeitas a partir do valor total.
+      </p>
+    }
+
+    <span class="rotulo">Como foi a compra?</span>
+    <div class="botoes" role="group" aria-label="À vista ou parcelado">
+      <button
+        type="button"
+        [class.escolhido]="forma() === 'avista'"
+        (click)="forma.set('avista')"
+      >
+        À vista
+      </button>
+      <button
+        type="button"
+        [class.escolhido]="forma() === 'parcelado'"
+        (click)="forma.set('parcelado')"
+      >
+        Parcelado
+      </button>
+    </div>
+
+    <label>
+      {{ forma() === 'parcelado' ? 'Valor total da compra (R$)' : 'Valor (R$)' }}
+      <input
+        class="valor"
+        inputmode="decimal"
+        placeholder="Ex.: 50,90"
+        [ngModel]="valorTexto()"
+        (ngModelChange)="valorTexto.set($event)"
+      />
+    </label>
+
+    @if (forma() === 'parcelado') {
+      <label>
+        Número de parcelas
+        <input
+          inputmode="numeric"
+          placeholder="Ex.: 3"
+          [ngModel]="parcelasTexto()"
+          (ngModelChange)="parcelasTexto.set($event)"
+        />
+      </label>
+      @if (previaParcelas()) {
+        <p class="vazio">{{ previaParcelas() }}</p>
+      }
+    }
+
+    <span class="rotulo">Cartão</span>
+    <div class="botoes" role="group" aria-label="Cartão do gasto">
+      @for (cartao of estado().cartoes; track cartao.id) {
+        <button
+          type="button"
+          [class.escolhido]="cartaoEscolhido() === cartao.id"
+          (click)="cartaoEscolhido.set(cartao.id)"
+        >
+          {{ cartao.nome }}
+        </button>
+      } @empty {
+        <span class="vazio">Cadastre um cartão primeiro.</span>
+      }
+    </div>
+
+    <span class="rotulo">Quem gastou</span>
+    <div class="botoes" role="group" aria-label="Quem gastou">
+      <button type="button" [class.escolhido]="quem() === 'Lucas (demo)'" (click)="quem.set('Lucas (demo)')">
+        Lucas (demo)
+      </button>
+      <button type="button" [class.escolhido]="quem() === 'Mãe (demo)'" (click)="quem.set('Mãe (demo)')">
+        Mãe (demo)
+      </button>
+    </div>
+
+    <label>
+      Descrição (curta)
+      <input
+        placeholder="Ex.: mercado"
+        [ngModel]="descricao()"
+        (ngModelChange)="descricao.set($event)"
+      />
+    </label>
+
+    <label>
+      {{ forma() === 'parcelado' ? 'Data da compra (1ª parcela)' : 'Data' }}
+      <input
+        type="date"
+        [max]="hoje"
+        [ngModel]="data()"
+        (ngModelChange)="data.set($event)"
+      />
+    </label>
+
+    <button type="button" class="principal" (click)="lancar()">
+      {{ editando() ? 'Salvar correção' : 'Lançar gasto' }}
+    </button>
+    @if (editando()) {
+      <button type="button" class="secundario" (click)="cancelarEdicao()">
+        Cancelar correção
+      </button>
+    }
+  </section>
+
+  <section class="lista" aria-label="Lançamentos do mês">
+    <h2>Lançamentos de {{ nomeDoMes() }}</h2>
+    @if (lancamentosMes().length === 0) {
+      <p class="vazio">Nenhum gasto lançado neste mês ainda.</p>
+    }
+    @for (l of lancamentosMes(); track l.id) {
+      <div class="lancamento">
+        <div class="lancamento-info">
+          <strong>{{ formatar(l.valor) }}</strong>
+          <span>
+            {{ l.descricao || 'Gasto' }}
+            @if (l.parcelaNumero && l.parcelaTotal) {
+              · <strong>parcela {{ l.parcelaNumero }} de {{ l.parcelaTotal }}</strong>
+            }
+            · {{ nomeCartao(l.cartaoId) }} · {{ l.quem }} · {{ dataCurta(l.data) }}
+          </span>
+        </div>
+        <div class="lancamento-acoes">
+          <button type="button" class="secundario" (click)="editar(l)">Corrigir</button>
+          <button type="button" class="apagar" (click)="apagarLancamento(l)">Apagar</button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <details class="bloco">
+    <summary>Cartões</summary>
+    <label>
+      Nome do cartão
+      <input
+        placeholder="Ex.: Cartão Azul"
+        [ngModel]="nomeCartaoNovo()"
+        (ngModelChange)="nomeCartaoNovo.set($event)"
+      />
+    </label>
+    <label>
+      Dia de vencimento (opcional)
+      <input
+        inputmode="numeric"
+        placeholder="Ex.: 10"
+        [ngModel]="vencimentoNovo()"
+        (ngModelChange)="vencimentoNovo.set($event)"
+      />
+    </label>
+    <button type="button" class="principal" (click)="salvarCartao()">
+      {{ editandoCartaoId() ? 'Salvar cartão' : 'Cadastrar cartão' }}
+    </button>
+    @if (editandoCartaoId()) {
+      <button type="button" class="secundario" (click)="cancelarEdicaoCartao()">
+        Cancelar edição
+      </button>
+    }
+    @for (cartao of estado().cartoes; track cartao.id) {
+      <div class="cartao-linha">
+        <span class="cartao-nome">
+          {{ cartao.nome }}
+          @if (cartao.vencimentoDia) {
+            <small>vence dia {{ cartao.vencimentoDia }}</small>
+          }
+        </span>
+        <span class="lancamento-acoes">
+          <button type="button" class="secundario" (click)="editarCartao(cartao)">Editar</button>
+          <button type="button" class="apagar" (click)="apagarCartao(cartao)">Apagar</button>
+        </span>
+      </div>
+    }
+  </details>
+
+  <details class="bloco">
+    <summary>Sobre esta demonstração</summary>
+    <p class="vazio">
+      Esta é a versão pública de portfólio do Gerenciador Financeiro.
+      Os dados são 100% fictícios e ficam só no seu navegador
+      (localStorage): pode lançar, corrigir e apagar à vontade.
+      Para voltar ao começo, use “Restaurar dados da demo”.
+    </p>
+    <button type="button" class="secundario" (click)="restaurarDemo()">
+      Restaurar dados da demo
+    </button>
+  </details>
+
+  <footer>
+    <p>Demonstração de portfólio — nenhum dado real, nenhuma sincronização.</p>
+  </footer>
+</main>

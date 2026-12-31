@@ -1,0 +1,315 @@
+/* SCSS puro, sem biblioteca de gráficos: barras em CSS e rosca em SVG.
+   Mesmo azul elegante da página principal, feito para celular. */
+:host {
+  display: block;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #10233f;
+}
+
+.tela {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.topo {
+  background: linear-gradient(135deg, #0a2e5c, #164e8a);
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 24px rgb(10 46 92 / 18%);
+  .voltar {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #c9dcf2;
+    font-weight: 700;
+    text-decoration: none;
+    min-height: 32px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #fff;
+  }
+  .sub {
+    margin: 4px 0 0;
+    color: #c9dcf2;
+    font-size: 0.95rem;
+  }
+}
+
+.aviso-exemplo {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff4d6;
+  color: #6b5200;
+  font-size: 0.95rem;
+}
+
+.mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  strong {
+    font-size: 1.1rem;
+    text-transform: capitalize;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #bfd2e8;
+    background: #fff;
+    font-size: 1.4rem;
+    color: #0a2e5c;
+    cursor: pointer;
+  }
+}
+
+section {
+  background: #fff;
+  border: 1px solid #cfdff1;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #0a2e5c;
+}
+
+.rotulo {
+  font-size: 0.9rem;
+  color: #4b617d;
+  font-weight: 600;
+}
+
+.resumo {
+  text-align: center;
+  .total-geral {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    color: #10233f;
+  }
+  .resta {
+    margin: 0;
+    color: #2d4a6b;
+    &.estourou {
+      color: #b3261e;
+      font-weight: 700;
+    }
+  }
+}
+
+.barra {
+  height: 14px;
+  border-radius: 999px;
+  background: #e1ebf7;
+  overflow: hidden;
+  .barra-preenchida {
+    height: 100%;
+    background: linear-gradient(90deg, #0a2e5c, #2f7fc4);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  &.estourou .barra-preenchida {
+    background: #b3261e;
+  }
+}
+
+/* Barras por cartão */
+.barra-linha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barra-cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  .nome {
+    font-weight: 600;
+    small {
+      display: block;
+      font-weight: 400;
+      color: #647b97;
+    }
+  }
+  .valor {
+    text-align: right;
+    small {
+      display: block;
+      color: #647b97;
+    }
+  }
+}
+
+.trilho {
+  height: 16px;
+  border-radius: 999px;
+  background: #e1ebf7;
+  overflow: hidden;
+  .preenchido {
+    height: 100%;
+    min-width: 0;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+}
+
+/* Rosca Lucas × Mãe */
+.rosca-linha {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.rosca {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+.legenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    small {
+      color: #647b97;
+      margin-left: 6px;
+    }
+  }
+  .ponto {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-top: 3px;
+    flex-shrink: 0;
+    &.lucas {
+      background: #0a2e5c;
+    }
+    &.mae {
+      background: #5aa9e6;
+    }
+  }
+}
+
+/* Maiores gastos */
+.maior-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #e1ebf7;
+  &:first-of-type {
+    border-top: none;
+  }
+  .posicao {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #eaf2fb;
+    color: #0a2e5c;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .maior-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    span {
+      color: #4b617d;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* Comprometido e comparativo */
+.comprometido-total {
+  margin: 0;
+  color: #2d4a6b;
+}
+
+.comprometido-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #e1ebf7;
+  .nome {
+    font-weight: 600;
+    text-transform: capitalize;
+    small {
+      display: block;
+      font-weight: 400;
+      color: #647b97;
+      text-transform: none;
+    }
+  }
+}
+
+.comparativo {
+  margin: 0;
+  color: #2d4a6b;
+  line-height: 1.5;
+  .mais {
+    color: #b3261e;
+  }
+  .menos {
+    color: #146c2e;
+  }
+}
+
+.vazio {
+  margin: 0;
+  color: #647b97;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.botao-voltar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 12px;
+  background: #0a2e5c;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  &:active {
+    background: #071f42;
+  }
+}
+
+@media (max-width: 420px) {
+  .rosca-linha {
+    justify-content: center;
+  }
+}

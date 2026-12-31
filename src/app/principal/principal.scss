@@ -1,0 +1,350 @@
+/* SCSS puro, sem biblioteca de UI. Tela única, limpa, feita para celular.
+   Tema azul elegante: marinho profundo com detalhes claros e bom contraste. */
+:host {
+  display: block;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #10233f;
+}
+
+.tela {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.topo {
+  background: linear-gradient(135deg, #0a2e5c, #164e8a);
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 24px rgb(10 46 92 / 18%);
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #fff;
+  }
+  .sub {
+    margin: 4px 0 0;
+    color: #c9dcf2;
+    font-size: 0.95rem;
+  }
+}
+
+.aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  &.erro {
+    background: #fdecea;
+    color: #8c1d18;
+  }
+  &.ok {
+    background: #e3eefb;
+    color: #123f73;
+  }
+}
+
+.aviso-exemplo {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff4d6;
+  color: #6b5200;
+  font-size: 0.95rem;
+}
+
+.link {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  strong {
+    font-size: 1.1rem;
+    text-transform: capitalize;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #bfd2e8;
+    background: #fff;
+    font-size: 1.4rem;
+    color: #0a2e5c;
+    cursor: pointer;
+  }
+}
+
+section,
+details.bloco {
+  background: #fff;
+  border: 1px solid #cfdff1;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #0a2e5c;
+}
+
+.rotulo {
+  font-size: 0.9rem;
+  color: #4b617d;
+  font-weight: 600;
+}
+
+.resumo {
+  text-align: center;
+  .total-geral {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    color: #10233f;
+  }
+  .resta {
+    margin: 0;
+    color: #2d4a6b;
+    &.estourou {
+      color: #b3261e;
+      font-weight: 700;
+    }
+  }
+}
+
+.barra {
+  height: 14px;
+  border-radius: 999px;
+  background: #e1ebf7;
+  overflow: hidden;
+  .barra-preenchida {
+    height: 100%;
+    background: linear-gradient(90deg, #0a2e5c, #2f7fc4);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  &.estourou .barra-preenchida {
+    background: #b3261e;
+  }
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2d4a6b;
+  text-align: left;
+}
+
+input {
+  font: inherit;
+  font-size: 1rem;
+  padding: 12px;
+  border: 1px solid #bfd2e8;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #10233f;
+  box-sizing: border-box;
+  width: 100%;
+  &:focus {
+    outline: 2px solid #0a2e5c;
+    outline-offset: 1px;
+  }
+}
+
+input.valor {
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.renda-linha {
+  display: flex;
+  gap: 8px;
+  input {
+    flex: 1;
+  }
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  button {
+    flex: 1 1 auto;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 2px solid #bfd2e8;
+    background: #fff;
+    font: inherit;
+    font-weight: 600;
+    color: #2d4a6b;
+    cursor: pointer;
+    &.escolhido {
+      background: #0a2e5c;
+      border-color: #0a2e5c;
+      color: #fff;
+    }
+  }
+}
+
+button.principal {
+  min-height: 52px;
+  border: none;
+  border-radius: 12px;
+  background: #0a2e5c;
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  &:active {
+    background: #071f42;
+  }
+}
+
+button.secundario {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #bfd2e8;
+  background: #eaf2fb;
+  font: inherit;
+  font-weight: 600;
+  color: #123f73;
+  cursor: pointer;
+}
+
+button.apagar {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #f0c4c0;
+  background: #fdf1f0;
+  font: inherit;
+  font-weight: 600;
+  color: #b3261e;
+  cursor: pointer;
+}
+
+.cartao-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #e1ebf7;
+  &:first-of-type {
+    border-top: none;
+  }
+  strong {
+    font-size: 1.1rem;
+  }
+}
+
+.cartao-nome {
+  font-weight: 600;
+  small {
+    display: block;
+    font-weight: 400;
+    color: #647b97;
+  }
+}
+
+.lancamento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #e1ebf7;
+  &:first-of-type {
+    border-top: none;
+  }
+}
+
+.lancamento-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  span {
+    color: #4b617d;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.lancamento-acoes {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.vazio {
+  margin: 0;
+  color: #647b97;
+  font-size: 0.95rem;
+}
+
+details.bloco {
+  summary {
+    font-weight: 700;
+    color: #0a2e5c;
+    cursor: pointer;
+    min-height: 32px;
+  }
+}
+
+footer p {
+  margin: 0;
+  text-align: center;
+  color: #647b97;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 420px) {
+  .lancamento {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lancamento-acoes button {
+    flex: 1;
+  }
+}
+
+.botao-dash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 2px solid #0a2e5c;
+  background: #eaf2fb;
+  color: #0a2e5c;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  &:active {
+    background: #d7e7f8;
+  }
+}
